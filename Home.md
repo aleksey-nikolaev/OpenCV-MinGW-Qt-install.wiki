@@ -1,5 +1,8 @@
 # Welcome to the OpenCV-MinGW-Qt-install wiki!
 
+ * [Как настроить проект на использование OpenCV](https://github.com/aleksey-nikolaev/OpenCV-MinGW-Qt-install/wiki/Qt-pro-file-settings)
+ * [Что делать когда пропадают результаты компиляции в CMD](https://github.com/aleksey-nikolaev/OpenCV-MinGW-Qt-install/wiki/CMD-gui-settings)
+
 # Простой способ
 Вполне вероятно подойдёт для всех. Как это ни банально, но cmake проект можно открыть непосредственно в QtCreator. В этом случае будут прописаны все пути и зависимости корректно. Исследовать открытый таким образом проект не очень удобно, но никто не запрещает параллельно запустить cmake-gui и менять параметры по мере необходимости. А чтобы и cmake-gui работал в том же окружении что и QtCreator сделайте bat-файл с таким содержанием:
 
@@ -59,7 +62,7 @@ start "gui" /B "%CMAKEDIR%\bin\cmake-gui.exe"
 11. Configure - третий.
 12. Generate.
 12. Копируем путь из второй строки cmake-gui, переходим в консоль. Командой `cd /d d:/Qt/opencvmingw` переключаемся на проект для компиляции. Ключ /d позволяет сменить диск одновременно с папкой
-14. `mingw32-make`. Ждёёёёёёёёёёёёёём. _Вылезла ошибка, но её описание убежало - [смотри ниже как этого избежать](https://github.com/aleksey-nikolaev/OpenCV-MinGW-Qt-install/wiki/CMD-gui-settings)_
+14. `mingw32-make`. Ждёёёёёёёёёёёёёём. _Вылезла ошибка, но её описание убежало - [смотри как этого избежать](https://github.com/aleksey-nikolaev/OpenCV-MinGW-Qt-install/wiki/CMD-gui-settings)_
 14. `mingw32-make install`. Можно объединить `mingw32-make && mingw32-make install` в одной строке
 15. повторить с задания `CMAKE_BUILD_TYPE` для другого варианта
 16. По-желанию задать `BUILD_SHARED_LIBS = 0` и повторить. При этом, если есть желание, смените `CMAKE_INSTALL_PREFIX`, так как файлы в папке bin и include\opencv2\cvconfig.h различаются.
@@ -82,39 +85,3 @@ sources\modules\videoio\src\cap_dshow.cpp:2182:41: error:
 
 и всё. Компилируется значительно дольше.
 
-# Настройка проекта
-
-Для библиотек под win характерно наличие версии и признака `d` (для отладки). Под unix этого нет. Чтобы не было конфликтов можно настроить проект так:
-В среде сборки задать переменные (`CMAKE_INSTALL_PREFIX` помните? Или куда вы это перенесли?)
-Присвоено `OPENCV_INCLUDE_DIR` значение c:/Qt/opencv2.4.11/include
-Присвоено `OPENCV_MINGW_DIR` значение C:/Qt/opencv2.4.11/x64/mingw
-В `PATH` дописать c:\Qt\opencv2.4.11\x64\mingw\bin;c:\Qt\opencv2.4.11\x64\mingw\lib;c:\Qt\opencv2.4.11\x64\mingw\staticlib;
-
-Тогда в .pro можно лаконично оформить подключение
-
-```
-INCLUDEPATH += $$(OPENCV_INCLUDE_DIR)
-
-LIBS += -L$$(OPENCV_MINGW_DIR)/lib
-
-win32:CONFIG(release, debug|release):{
-    SUFFIX = 2411
-}
-else:win32:CONFIG(debug, debug|release):{
-    SUFFIX = 2411d
-}
-else:unix:{
-    SUFFIX =
-}
-
-LIBS += -lopencv_core$${SUFFIX} \
-        -lopencv_highgui$${SUFFIX} \
-        -lopencv_objdetect$${SUFFIX} \
-        -lopencv_imgproc$${SUFFIX} \
-        -lopencv_features2d$${SUFFIX} \
-        -lopencv_calib3d$${SUFFIX} \
-        -lopencv_contrib$${SUFFIX} \
-        -lopencv_nonfree$${SUFFIX} \
-        -lopencv_features2d$${SUFFIX} \
-        -lopencv_flann$${SUFFIX}
-```
